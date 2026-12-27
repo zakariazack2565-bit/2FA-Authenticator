@@ -1,4 +1,4 @@
-import OTPAuth from "otpauth";
+import * as OTPAuth from "otpauth";
 import type { Account, HashAlgorithm } from "./types";
 
 const BASE32 = /^[A-Z2-7]+=*$/i;

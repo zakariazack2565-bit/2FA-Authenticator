@@ -49,7 +49,6 @@ export default function App() {
   const [showAdvanced, setShowAdvanced] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const readerRef = useRef<BrowserMultiFormatReader | null>(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 200);
@@ -58,7 +57,6 @@ export default function App() {
     return () => {
       window.clearInterval(timer);
       window.removeEventListener("pagehide", clear);
-      readerRef.current?.reset();
       setAccounts([]);
     };
   }, []);
@@ -66,8 +64,8 @@ export default function App() {
   useEffect(() => {
     if (!scannerOpen || !videoRef.current) return;
     const reader = new BrowserMultiFormatReader();
-    readerRef.current = reader;
     let active = true;
+    let controls: { stop: () => void } | null = null;
     reader.decodeFromVideoDevice(undefined, videoRef.current, (result) => {
       if (!active || !result) return;
       try {
@@ -80,14 +78,16 @@ export default function App() {
       } catch (e) {
         setError(e instanceof Error ? e.message : "Unable to read this QR code.");
       }
+    }).then(scannerControls => {
+      controls = scannerControls;
+      if (!active) controls.stop();
     }).catch(e => {
       setError(e instanceof Error ? e.message : "Camera could not be started.");
       setScannerOpen(false);
     });
     return () => {
       active = false;
-      reader.reset();
-      readerRef.current = null;
+      controls?.stop();
     };
   }, [scannerOpen]);
 
