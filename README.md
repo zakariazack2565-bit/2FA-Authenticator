@@ -1,75 +1,55 @@
 # 2FA Live Code — TheZack
 
-Two separate applications with independent source folders:
+A privacy-first, browser-based Two-Factor Authentication (TOTP) generator built with React, TypeScript, Vite, and Tailwind CSS.
 
-- `website/` — React/Vite website, deployed as a Render Static Site from GitHub.
-- `desktop/` — Electron Windows desktop application, packaged as standalone `.exe` files.
+Everything runs locally in your browser. Secret keys are held strictly in memory for the current session and are never uploaded, logged, or written to persistent browser storage.
 
 ## Attribution
 
-Both apps show this startup message:
+> This tool was made by TheZack
 
-> This tool was made by TheZack :KING:
+- Website: https://zack-portfolio.onrender.com
+- Telegram: https://t.me/thezack_0_PersonalDM
 
-Website: https://zack-portfolio.onrender.com  
-Telegram: https://t.me/thezack_0_PersonalDM
+## Features
 
-## Website: GitHub → Render
+- **RFC 6238 TOTP Engine** — Supports SHA1, SHA256, SHA512, 6- and 8-digit codes, and configurable periods (10–300 seconds).
+- **Multiple Session Accounts** — Add, switch between, copy, and clear multiple authentication accounts during your session.
+- **QR Code Support** — Live camera scanning, QR image upload, and `otpauth://` / JSON import.
+- **Clipboard Integration** — Explicit click-to-paste secret keys and one-click code copying with visual confirmation.
+- **Strict Memory-Only Storage** — No `localStorage`, `sessionStorage`, `IndexedDB`, cookies, or backend database. Refreshing or closing the page clears all session data.
+- **Zero External Tracking** — No analytics, third-party trackers, or external font/CDN dependencies.
+- **Offline Ready (Post-Load)** — Once loaded, token generation works offline as long as your device clock is accurate.
+- **Responsive Design** — Crafted for desktop, laptop, tablet, and mobile viewports.
 
-1. Push this repository to GitHub.
-2. In Render, create a **Static Site** and connect the repository.
-3. Set Root Directory to `website`.
-4. Build Command: `npm install && npm run build`
-5. Publish Directory: `dist`
+> Only time-based OTP (`TOTP`) is supported. Counter-based `HOTP` URIs are rejected.
 
-The root `render.yaml` also contains this static-site configuration if using Render Blueprint.
+## Privacy Note
 
-## Desktop: standalone Windows EXE
+No JavaScript application can guarantee forensic zeroization of secrets from operating-system memory, browser internals, crash dumps, or OS clipboard history. Always use trusted devices and securely back up your original recovery codes and secret keys offline.
 
-The person using the desktop app does not install Node.js, npm, Python, or Electron separately. Electron Builder packages the Chromium/Node runtime with the app.
+## Local Development
 
-The repository includes a GitHub Actions workflow at `.github/workflows/windows-desktop.yml`:
-- Push a tag such as `v1.0.0` to build Windows `.exe` files.
-- Or run the workflow manually from GitHub Actions.
-- Download the generated artifact, or download `.exe` assets from the GitHub Release for a version tag.
-
-The build machine/CI does need Node.js and npm to compile and package the app. **End users do not.**
-
-Desktop outputs:
-- `2FA Live Code Setup ... .exe` — installer.
-- `2FA-Live-Code-Portable-1.0.0.exe` — portable app; double-click to run without a separate runtime installation.
-
-## Local development (maintainers only)
-
-Website:
 ```bash
 cd website
 npm install
 npm run dev
 ```
 
-Desktop:
+Build for production:
+
 ```bash
-cd desktop
-npm install
-npm run desktop:dev
-npm run desktop:dist
+cd website
+npm run build
+npm run preview
 ```
 
-## Privacy
+## Render Deployment (Static Site)
 
-- TOTP generation happens locally using OTPAuth.
-- No backend, account service, database, analytics, or secret sync.
-- No localStorage, sessionStorage, IndexedDB, or cookies for account secrets.
-- Secrets are held in application memory and cleared from app state on close/refresh.
-- Camera QR scanning is performed locally.
-- Imported JSON / otpauth data is parsed locally.
-- Desktop blocks remote requests and loads its packaged local UI.
+This repository deploys directly to Render as a Static Site:
 
-No JavaScript application can promise forensic zeroization of secrets from OS-managed memory, crash dumps, clipboard history, or garbage-collected memory. Users should use trusted devices. Clipboard contents are controlled by the operating system and may remain in clipboard history.
+- **Root Directory:** `website`
+- **Build Command:** `npm install && npm run build`
+- **Publish Directory:** `dist`
 
-## Supported features
-
-Multiple TOTP accounts, manual Base32 secret entry, QR camera scan, QR image import, JSON import, copy code, countdown, SHA1/SHA256/SHA512, 6/8 digits, configurable period, remove account, clear all accounts.
-
-Only TOTP is supported. HOTP QR codes are rejected.
+The root `render.yaml` Blueprint configures security headers including a strict Content Security Policy (`connect-src 'self'`, `font-src 'self'`, `frame-ancestors 'none'`) and `Permissions-Policy: camera=(self)` for local QR scanning.
