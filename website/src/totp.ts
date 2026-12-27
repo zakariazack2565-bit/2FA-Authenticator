@@ -52,9 +52,9 @@ export function generateCode(account: Account, timestamp = Date.now()): string {
 }
 
 export function parseOtpAuthUri(uri: string): Account {
-  let parsed: OTPAuth.URI.OTP;
+  let parsed: OTPAuth.HOTP | OTPAuth.TOTP;
   try {
-    parsed = OTPAuth.URI.parse(uri) as OTPAuth.URI.OTP;
+    parsed = OTPAuth.URI.parse(uri);
   } catch {
     throw new Error("This QR code is not a valid otpauth URI.");
   }
